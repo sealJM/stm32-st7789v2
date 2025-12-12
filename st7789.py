@@ -26,18 +26,18 @@ PTLAR = const(0x30)
 COLMOD = const(0x3A)
 MADCTL = const(0x36)
 
-WHITE = const(0x000000)
-BLACK = const(0xFCFCFC)
-RED = const(0x00FCFC)
-GREEN = const(0xFC00FC)
-BLUE = const(0xFCFC00)
-YELLOW = const(0x0000FC)
-CYAN = const(0xFC0000)
-MAGENTA = const(0x00FC00)
-GRAY = const(0x7C7C7C)
-ORANGE = const(0x007CFC)
-PURPLE = const(0x7CFC00)
-TEAL = const(0xFC7C7C)
+WHITE   = const(0xFFFF)
+BLACK   = const(0x0000)
+RED     = const(0xF800)
+GREEN   = const(0x07E0)
+BLUE    = const(0x001F)
+YELLOW  = const(0xFFE0)
+CYAN    = const(0x07FF)
+MAGENTA = const(0xF81F)
+GRAY    = const(0x8410)
+ORANGE  = const(0xFC00)
+PURPLE  = const(0x8010)
+TEAL    = const(0x0410)
 RANDOM = True
 colors = [WHITE, BLACK, RED, GREEN, BLUE, YELLOW, CYAN, MAGENTA, GRAY, ORANGE, PURPLE, TEAL]
 
@@ -62,7 +62,7 @@ class ST7789:
         self.width = width
         self.height = height
         
-        self.buf = bytearray(int((self.width*self.height)/4)*3)
+        self.buf = bytearray(int((self.width*self.height)/2)*2)
     
     def setbacklight(self, blp, tim, ch):
         self.blp = pyb.Pin(blp)
@@ -128,20 +128,20 @@ class ST7789:
         self.cs.off()
         self.dc.on()
         if color == RANDOM:
-            for i in range(0, 4):    
-                for j in range(0, len(self.buf), 3):
-                    r = urandom.getrandbits(18)
-                    self.buf[j] = (r << 2) & 0xfc
-                    self.buf[j+1] = (r >> 4) & 0xfc
-                    self.buf[j+2] = (r >> 10) & 0xfc
+            for i in range(0, 2):    
+                for j in range(0, len(self.buf), 2):
+                    r = urandom.getrandbits(16)
+                    self.buf[j] = (r << 0) & 0xFF
+                    self.buf[j+1] = (r >> 8) & 0xFF
+                    # self.buf[j+2] = (r >> 10) & 0xFC
                 self.write(None, self.buf, True)
         else:
-            for i in range(0, len(self.buf), 3):
-                self.buf[i] = (color >> 16) & 0xFC
-                self.buf[i+1] = (color >> 8) & 0xFC
-                self.buf[i+2] = (color >> 0) & 0xFC
+            for i in range(0, len(self.buf), 2):
+                self.buf[i] = (color >> 8) & 0xFF
+                self.buf[i+1] = (color >> 0) & 0xFF
+                # self.buf[i+2] = (color >> 0) & 0xFC
             # for i in range(0, 4):
-            self.write(None, self.buf, True, 4)
+            self.write(None, self.buf, True, 2)
         self.cs.on()
 
     def draw(self, frame, w, h):

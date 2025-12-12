@@ -1,6 +1,7 @@
 import machine
 import st7789
 import utime
+import urandom
 
 key = machine.Pin("A0", machine.Pin.IN, machine.Pin.PULL_UP) # External Button
 
@@ -17,13 +18,24 @@ display = st7789.ST7789(
     )
 display.init()
 display.backlight(50)
+display.write(st7789.COLMOD)
+display.write(None, bytes([0x55]))
+display.write(st7789.INVON)
+
+# while True:
+#     i = urandom.randint(0, len(st7789.colors)-1)
+#     display.fill(st7789.colors[i])
 
 display.fill(st7789.BLACK)
-while True:
-    for i in range(0, 13):
-        with open(f"./{i}.bin", "rb") as f:
-            goob = f.read()
-            f.close()
-            
-        display.draw(goob, 28, 28)
-        utime.sleep(0.2)
+FRAME_SIZE = 28 * 28 * 2
+with open("frames_combined.bin", "rb") as f:
+    while True:
+        frame = f.read(FRAME_SIZE)
+
+        # EOF → loop back to beginning
+        if len(frame) < FRAME_SIZE:
+            f.seek(0)
+            continue
+
+        display.draw(frame, 28, 28)
+        utime.sleep(0.15)

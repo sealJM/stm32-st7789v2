@@ -43,12 +43,3 @@ for i in range(0, len(frames), 3):
     filename = os.path.join(output_dir, f"{int(i/3)}.bin")
     with open(filename, "wb") as file:
         file.write(frames[i])
-
-# width, height = 28, 28  # example
-# with open("./frames_raw2/12.bin", "rb") as f:
-#     data = f.read()
-
-# arr = np.frombuffer(data, dtype=np.uint8).reshape((height, width, 3))
-# print(arr)
-# img = Image.fromarray(arr, "RGB")
-# img.show()
